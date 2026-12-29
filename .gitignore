@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# what the program remembers, and its logs
+runs/
+out/
+# private: photos, films, printer files and other originals must never get into this public repository
+private/

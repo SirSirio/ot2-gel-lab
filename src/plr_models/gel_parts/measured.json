@@ -1,0 +1,400 @@
+{
+ "note": "Written by blender_tools.measure, do not edit",
+ "files": {
+  "rack_01_16_pink.glb": "7adbec0bca8e1b143d7ed0cc697eb73c9c3ca306718efc6ee4c671b600388b45",
+  "rack_33_48_pink.glb": "0c60b8c60a66e8ef16bcb301a1218249314a0cd9db61e9cd18865dd4cf8161a6",
+  "rack_17_32_pink.glb": "7354d0d7b416c53c6838c5ea0de3f310d6e64b31c846921a868b2880a599d5c8",
+  "buffer_rack_pink.glb": "b9047508cacf5c223cb187a58fb0e357a6cb69e455a8e8bf146f22f9640ed1b3",
+  "rack_holder_pink.glb": "4cb659c894c4d6fffe95b7302b8f710ba5443590b24ff1a2273f6deb3b53e235",
+  "gel_adapter_pink.glb": "a0fad367b8407a459461edd6e51431aca0ba183d54640b86ae3405a0683e5791",
+  "gel_adapter_green.glb": "def6f4cf76f5991c57f9d0a1858a8ad84205c13fcc1d5ad064e74ee378646529",
+  "casting_stand.glb": "3a25df451fe4c3794d9e016f116142690b993f45d91290ecd14b34cd41635b21",
+  "gel_tray.glb": "8d3923d947f3988744144353c1561b200e5776958f25e5b25f863d8d87daca8a",
+  "gel.glb": "fac855b2a3b00b9edc09ea924f1aa1517f30d4f9bbc23dba2625b27efbdc31c6",
+  "tip.glb": "3a62d3cadbc7fca750c7f121392a16f7d2711ba4f3d337a6207b4bb171388f80",
+  "tip_rack.glb": "b6258901b507206874433200deedc75cfef188636332e4e09d60fb999d121c76",
+  "pcr_strip_left.glb": "6b1b424c09a90970b013b54590745d402a97be7d5fab3c9ea5acf756d203e0fa",
+  "micro_tube.glb": "34638f577f7422e9e49a14aa3db0349109c351424c8d64c85b63d9790f8d8aac",
+  "trash.glb": "7e743507d8388953d9831414d0450164f91feb108c2da197f0c9326d772dc535"
+ },
+ "probes": [
+  {
+   "glb": "rack_01_16_pink.glb",
+   "from": [
+    1.5,
+    1.5,
+    40
+   ],
+   "towards": "-z",
+   "hit": [
+    1.5,
+    1.5,
+    25.0
+   ]
+  },
+  {
+   "glb": "rack_01_16_pink.glb",
+   "from": [
+    6.46,
+    8.97,
+    40
+   ],
+   "towards": "-z",
+   "hit": [
+    6.46,
+    8.97,
+    5.0
+   ]
+  },
+  {
+   "glb": "rack_33_48_pink.glb",
+   "from": [
+    15.46,
+    76.47,
+    40
+   ],
+   "towards": "-z",
+   "hit": [
+    15.46,
+    76.47,
+    5.0
+   ]
+  },
+  {
+   "glb": "rack_17_32_pink.glb",
+   "from": [
+    15.46,
+    76.47,
+    15
+   ],
+   "towards": "x",
+   "hit": [
+    18.96,
+    76.47,
+    15.0
+   ]
+  },
+  {
+   "glb": "rack_01_16_pink.glb",
+   "from": [
+    -5,
+    8.97,
+    15
+   ],
+   "towards": "x",
+   "hit": [
+    0.0,
+    8.97,
+    15.0
+   ]
+  },
+  {
+   "glb": "buffer_rack_pink.glb",
+   "from": [
+    14.2,
+    42.72,
+    50
+   ],
+   "towards": "-z",
+   "hit": [
+    14.2,
+    42.72,
+    32.5
+   ]
+  },
+  {
+   "glb": "buffer_rack_pink.glb",
+   "from": [
+    20.95,
+    42.72,
+    50
+   ],
+   "towards": "-z",
+   "hit": [
+    20.95,
+    42.72,
+    2.6
+   ]
+  },
+  {
+   "glb": "buffer_rack_pink.glb",
+   "from": [
+    20.95,
+    14.72,
+    20
+   ],
+   "towards": "x",
+   "hit": [
+    26.42,
+    14.72,
+    20.0
+   ]
+  },
+  {
+   "glb": "rack_holder_pink.glb",
+   "from": [
+    2.4,
+    2.4,
+    40
+   ],
+   "towards": "-z",
+   "hit": [
+    2.4,
+    2.4,
+    8.35
+   ]
+  },
+  {
+   "glb": "rack_holder_pink.glb",
+   "from": [
+    60,
+    40,
+    40
+   ],
+   "towards": "-z",
+   "hit": [
+    60.0,
+    40.0,
+    3.5
+   ]
+  },
+  {
+   "glb": "gel_adapter_pink.glb",
+   "from": [
+    3,
+    2.5,
+    40
+   ],
+   "towards": "-z",
+   "hit": [
+    3.0,
+    2.5,
+    8.65
+   ]
+  },
+  {
+   "glb": "gel_adapter_pink.glb",
+   "from": [
+    60,
+    60,
+    40
+   ],
+   "towards": "-z",
+   "hit": [
+    60.0,
+    60.0,
+    6.5
+   ]
+  },
+  {
+   "glb": "gel_adapter_green.glb",
+   "from": [
+    60,
+    110,
+    -10
+   ],
+   "towards": "z",
+   "hit": [
+    60.0,
+    110.0,
+    3.5
+   ]
+  },
+  {
+   "glb": "casting_stand.glb",
+   "from": [
+    3,
+    3,
+    60
+   ],
+   "towards": "-z",
+   "hit": [
+    3.0,
+    3.0,
+    26.5
+   ]
+  },
+  {
+   "glb": "casting_stand.glb",
+   "from": [
+    59,
+    1.6,
+    60
+   ],
+   "towards": "-z",
+   "hit": [
+    59.0,
+    1.6,
+    17.9
+   ]
+  },
+  {
+   "glb": "casting_stand.glb",
+   "from": [
+    2,
+    60,
+    60
+   ],
+   "towards": "-z",
+   "hit": [
+    2.0,
+    60.0,
+    24.5
+   ]
+  },
+  {
+   "glb": "casting_stand.glb",
+   "from": [
+    60,
+    60,
+    60
+   ],
+   "towards": "-z",
+   "hit": [
+    60.0,
+    60.0,
+    2.55
+   ]
+  },
+  {
+   "glb": "gel_tray.glb",
+   "from": [
+    60,
+    60,
+    60
+   ],
+   "towards": "-z",
+   "hit": [
+    60.0,
+    60.0,
+    3.0
+   ]
+  },
+  {
+   "glb": "gel.glb",
+   "from": [
+    61.87,
+    111.57,
+    5
+   ],
+   "towards": "y",
+   "hit": [
+    61.87,
+    112.35,
+    5.0
+   ]
+  },
+  {
+   "glb": "gel.glb",
+   "from": [
+    4.87,
+    4.3,
+    20
+   ],
+   "towards": "-z",
+   "hit": [
+    4.87,
+    4.3,
+    2.7
+   ]
+  },
+  {
+   "glb": "gel.glb",
+   "from": [
+    30,
+    60,
+    60
+   ],
+   "towards": "-z",
+   "hit": [
+    30.0,
+    60.0,
+    6.5
+   ]
+  },
+  {
+   "glb": "gel.glb",
+   "from": [
+    4.87,
+    4.3,
+    5
+   ],
+   "towards": "y",
+   "hit": [
+    4.87,
+    5.75,
+    5.0
+   ]
+  },
+  {
+   "glb": "tip.glb",
+   "from": [
+    0.7000000000000002,
+    2.7,
+    60
+   ],
+   "towards": "-z",
+   "hit": [
+    0.7,
+    2.7,
+    39.2
+   ]
+  },
+  {
+   "glb": "tip_rack.glb",
+   "from": [
+    8,
+    8,
+    90
+   ],
+   "towards": "-z",
+   "hit": [
+    8.0,
+    8.0,
+    56.0
+   ]
+  },
+  {
+   "glb": "pcr_strip_left.glb",
+   "from": [
+    4.1,
+    4.03,
+    40
+   ],
+   "towards": "-z",
+   "hit": [
+    4.1,
+    4.03,
+    0.38
+   ]
+  },
+  {
+   "glb": "micro_tube.glb",
+   "from": [
+    5.0,
+    4.93,
+    60
+   ],
+   "towards": "-z",
+   "hit": [
+    5.0,
+    4.93,
+    1.3
+   ]
+  },
+  {
+   "glb": "trash.glb",
+   "from": [
+    5,
+    60,
+    120
+   ],
+   "towards": "-z",
+   "hit": [
+    5.0,
+    60.0,
+    82.0
+   ]
+  }
+ ]
+}

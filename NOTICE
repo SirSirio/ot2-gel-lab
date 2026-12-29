@@ -1,0 +1,25 @@
+OT-2 Gel Lab: what comes from others
+
+No file of another project is in this repository. What was used, and how:
+
+PyLabRobot (https://github.com/PyLabRobot/pylabrobot), MIT License, Copyright (c) 2018 dgretton
+  - Installed as a library, one fixed commit of version 1.0 beta. It brings the driver of the OT-2, the definitions of racks and deck, and the 3D
+    viewer (with three.js).
+  - Single lines of its viewer's page stand in src/base/run_panel.py, src/ot2/show.py, src/ot2/run.py and src/plr_look/look.py, as the places at which our
+    additions are put in while the page is served.
+  - Its licence text comes with the installed package.
+
+Opentrons (https://github.com/Opentrons/opentrons), Apache License 2.0
+  - Single numbers were read in its open source code and data: speeds, sizes of deck, pipettes and tips. Each has its source beside it, in src/ot2/speeds.py
+    and in the spec.json of the models. No file was copied.
+  - The package `opentrons` 8.8.2 was run once, to write down what the original protocol does. The records are in tests/ot2_protocol/original/. Nothing here
+    needs it.
+  - The 3D model of the OT-2 (src/plr_models/opentrons_ot2) is drawn anew after the maker's public manual, white paper and videos, and after own photos.
+    The maker's sign on the cover is left out. The sources stand in its NOTES.md.
+
+Embi Tec, Thermo Fisher
+  - Sizes from their public pages, for the drawings of the casting stand, the comb and the strips. The sources stand in src/plr_models/gel_parts/spec.json.
+
+The shapes and numbers of the printed parts, and the original gel protocol, are the work of the owner of this repository.
+
+Opentrons, OT-2, Embi Tec, RunOne, MultiCaster, Eppendorf and Thermo Fisher are names or trademarks of their owners. This project is not connected with them.
