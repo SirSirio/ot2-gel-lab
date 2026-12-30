@@ -13,7 +13,7 @@ mm; every number with source, label and uncertainty is in `spec.json`. Start wit
 | Wells | The maker's comb, below | Dark bands beside them as in the timelapse |
 | Tips, tip rack | Opentrons' own definition; the outside of the rack from the timelapse ±2 | A 200 µL rack is seen; the 20 µL one is assumed to look the same |
 | Trash | Opentrons' definition; missing front left corner under the rim from the timelapse | |
-| Strips, 1.5 mL tubes | Height 20.7 published; 38.9 and floor 1.3 from PyLabRobot. **The brands are not known**: inside, rims and caps are estimates | Caps as one milky ribbon, lids milky, as in the timelapse |
+| Strips, 1.5 mL tubes | Height 20.7 published; 38.9 and floor 1.3 from PyLabRobot. **The brands are not known; Eppendorf is assumed** (the owner, 2026-12-30). The inside of the 1.5 mL tube fits Opentrons' measured Eppendorf tube; that of the strips fits Brand's strip 781315 at rim and depth. The bottom of the strips, rims and caps are estimates | Caps as one milky ribbon, lids milky, as in the timelapse |
 
 **A rack stands on the blocks of the plate adapter, not on its floor.** The notch is 2.5 high, the block 4.85. So its bottom is 5.85 above the
 deck, and a gap of 2.35 stays open below it; the timelapse shows this gap. The viewer has no shadow in there: a dark wall behind the gap belongs to

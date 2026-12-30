@@ -21,7 +21,7 @@ from src.ot2.gels.table import Table
 from src.ot2.gels.tips import Tips
 from src.ot2.lab import remember_places
 from src.ot2.protocol.pipetting import Pipetting
-from src.ot2.protocol.places import Place
+from src.ot2.protocol.places import POINTS, Place
 from src.ot2.protocol.recorder import recorded_ot2
 from src.ot2.protocol.setup_check import NotReady
 
@@ -76,7 +76,7 @@ class Liquids:
         self.tubes |= {"buffer tube": {"buffer": 1400.0}, "ladder_1": {"ladder_1": 500.0}, "ladder_2": {"ladder_2": 500.0}}
         self.wells = collections.defaultdict(dict)
         self.most_in_a_tip = 0.0
-        self.air_into_gel = 0.0
+        self.air_drawn = 0.0
         self.picks = []                                 # for each pick up: the nozzles that got a tip, 0 is the back one
         # every tip where it stands in its rack: A1 of slot 10 at 14.36, 345.76, and slot 11 132.5 mm to the right
         self.racks = {(round(slot + 14.36 + 9 * column, 2), round(345.76 - 9 * row, 2)) for slot in (0, 132.5) for column in range(12) for row in range(8)}
@@ -100,6 +100,7 @@ class Liquids:
                     tube = tube_at(at[0], at[1] - 9 * k) if at[2] < 40 else None
                     there = self.tubes[tube] if tube else {"air": 1e9}
                     assert at[2] > 40 or tube, f"nothing at {at}, nozzle {k + 1}"
+                    self.air_drawn += 0 if tube else values[0]
                     move(there, tip, values[0])
                     self.most_in_a_tip = max(self.most_in_a_tip, sum(tip.values()))
             elif what == "dispense":
@@ -109,7 +110,6 @@ class Liquids:
                     goal = self.wells[well] if well else self.tubes[tube_at(*place)]
                     out = min(values[0], sum(v for liquid, v in tip.items() if liquid != "air"))
                     if well:
-                        self.air_into_gel += values[0] - out
                         assert values[1] == 1.0             # slowly
                     air = tip.pop("air", 0)
                     move(tip, goal, out)
@@ -158,10 +158,10 @@ ONE_START = {"1-1": "none", "1-2": "ladder_2"}
 
 
 @pytest.mark.parametrize("choices", [Choices(strips=n) for n in range(2, 13)] + [
-    Choices(strips=12, buffer="in_samples"), Choices(ladders=BOTH), Choices(strips=9, ladders=BOTH, in_tube=30, to_load=9.5), Choices(strips=12, in_tube=61, to_load=19),
-    Choices(in_tube=5, to_load=6), Choices(strips=5, in_tube=2, to_load=1)] + [
+    Choices(strips=12, buffer="in_samples"), Choices(ladders=BOTH), Choices(strips=9, ladders=BOTH, in_tube=30, to_load=9.5), Choices(strips=12, in_tube=70, to_load=10),
+    Choices(in_tube=5, to_load=6), Choices(strips=5, in_tube=3, to_load=1)] + [
     Choices(strips=n, ladders_start=START, buffer=buffer) for n in range(2, 13) for buffer in ("mix", "in_samples")] + [
-    Choices(ladders=BOTH, ladders_start=ONE_START), Choices(ladders={}, ladders_start=START, in_tube=30, to_load=19)],
+    Choices(ladders=BOTH, ladders_start=ONE_START), Choices(ladders={}, ladders_start=START, in_tube=30, to_load=10)],
     ids=lambda c: f"{c.strips}-{c.buffer}-{c.in_tube:g}-{c.to_load:g}" + "-start" * any(ladder != "none" for ladder in c.ladders_start.values()))
 async def test_every_sample_comes_into_the_well_with_its_number(choices, quick):
     steps, plan, *_ = await run(choices)
@@ -173,12 +173,12 @@ async def test_every_sample_comes_into_the_well_with_its_number(choices, quick):
     for (gel, line, number), found in liquids.wells.items():
         found = {liquid: volume for liquid, volume in found.items() if volume > 1e-6}
         if number == 25:
-            assert found == {choices.ladder(gel, line): pytest.approx(min(choices.to_load, 6))}
+            assert found == {choices.ladder(gel, line): pytest.approx(min(choices.to_load, 5))}
             continue
         sample = 48 * (gel - 1) + 24 * (line - 1) + number              # simply one after the other
         samples[sample] = found
         if number == 1 and (ladder := choices.ladders_start.get(f"{gel}-{line}", "none")) != "none":
-            assert found == {ladder: pytest.approx(choices.to_load)}, "no buffer, no air, and nothing of a sample"
+            assert found == {ladder: pytest.approx(min(choices.to_load, 5))}, "no buffer, no air, and nothing of a sample"
             assert liquids.tubes[sample] == {sample: choices.in_tube}, "nothing goes into its tube, and nothing out of it"
             continue
         share = 1 / 6 if choices.buffer == "mix" else 0
@@ -186,7 +186,7 @@ async def test_every_sample_comes_into_the_well_with_its_number(choices, quick):
     assert sorted(samples) == sorted(16 * ((strip - 1) // 2) + (1 if strip % 2 else 2) + 2 * tube for strip in range(1, choices.strips + 1) for tube in range(8))
     lines = {(gel, line) for gel, line, _ in liquids.wells}
     assert {(gel, line) for gel, line, number in liquids.wells if number == 25} == {one for one in lines if choices.ladder(*one) != "none"}
-    assert liquids.most_in_a_tip <= 20 + 1e-9 and liquids.air_into_gel == 0
+    assert liquids.most_in_a_tip <= 20 + 1e-9 and liquids.air_drawn == 0
 
 
 async def test_the_tips_leave_the_gel_slowly(quick):
@@ -200,7 +200,7 @@ async def test_the_tips_leave_the_gel_slowly(quick):
 
 @pytest.mark.parametrize("buffer", ["mix", "in_samples"])
 async def test_every_move_of_the_plunger_for_one_strip(buffer, quick):
-    """1 µL of air far above, buffer, 5 times up and down in the samples, draw, slowly into the gel. The air stays in the tip."""
+    """Buffer, 5 times up and down 1 mm over the lowest point, down to it for the last draw, all of it slowly into the gel. No air anywhere."""
     steps, plan, *_ = await run(Choices(strips=2, buffer=buffer, ladders={}))
     begin = max(number for number, step in enumerate(steps) if step[0] == "pick_up")
     strip, at, done = steps[begin:], None, []
@@ -209,11 +209,13 @@ async def test_every_move_of_the_plunger_for_one_strip(buffer, quick):
             at = values[:3]
         elif what in ("aspirate", "dispense"):
             place = "air" if at[2] > 60 else tube_at(*at[:2]) if at[1] > 130 else well_at(*at[:2])
-            done.append((what, round(values[0], 6), place))
-    buffer_and_mixing = [("aspirate", 2, "buffer strip 7"), ("dispense", 2, 16)] + [("aspirate", 7.2, 16), ("dispense", 7.2, 16)] * 5
-    assert done == [("aspirate", 1, "air")] + buffer_and_mixing * (buffer == "mix") + [("aspirate", 6, 16), ("dispense", 6, (1, 1, 16))]
+            done.append((what, round(values[0], 6), place, round(at[2], 2)))
+    buffer_and_mixing = [("aspirate", 2, "buffer strip 7", 11.2), ("dispense", 2, 16, 11.75)] + [("aspirate", 6, 16, 11.75), ("dispense", 6, 16, 11.75)] * 5
+    assert done == buffer_and_mixing * (buffer == "mix") + [("aspirate", 5, 16, 10.75), ("dispense", 5, (1, 1, 16), 16.4)]
     moves = [step for step in strip if step[0] == "move"]
-    assert len(moves) == (5 if buffer == "mix" else 4) + 1      # air, buffer, samples, gel, slowly up, and empty up from the trash: mixing never leaves the tube
+    assert len(moves) == (5 if buffer == "mix" else 3) + 1      # buffer, samples, down in the tube, gel, slowly up, and empty up from the trash
+    if buffer == "mix":
+        assert moves[2][1:] == [*moves[1][1:3], 10.75, 400, "direct"], "straight down, without leaving the tube"
 
 
 async def test_every_move_for_a_ladder_at_the_left(quick):
@@ -227,7 +229,7 @@ async def test_every_move_for_a_ladder_at_the_left(quick):
     tube, well, lift = ladder[1], ladder[3], ladder[5]
     assert tube_at(tube[1], tube[2] - 27) == "ladder_2" and tube[3] == pytest.approx(13.0)
     assert well_at(well[1], well[2] - 27) == (1, 1, 1) and lift[1:] == [well[1], well[2], pytest.approx(well[3] + 10), 5, "direct"]
-    assert ladder[2][1:] == [6, 7.6] and ladder[4][1:] == [6, 1.0]
+    assert ladder[2][1:] == [5, 7.6] and ladder[4][1:] == [5, 1.0]
 
 
 async def test_pylabrobots_books_are_true_with_a_tip_on_the_4th_nozzle():
@@ -276,17 +278,20 @@ async def test_empty_nozzles_behind_a_single_tip_are_looked_at_too():
         await p20m.move_to(table.wells(1, 1, [1]))
 
 
-async def test_the_air_can_be_given_after_the_sample_for_a_try(quick, monkeypatch):
-    monkeypatch.setattr("src.ot2.gels.load.AIR_INTO_THE_GEL", 1.0)
-    steps, *_ = await run(Choices(strips=2, ladders={}))
-    assert [step[1] for step in steps if step[0] == "dispense" and step[2] == 1.0] == [7, 7]
-
-
-async def test_over_the_tube_of_buffer_the_empty_nozzles_stay_above_the_other_tubes(quick):
-    """Their rims are 47.35 mm high, and a nozzle ends 30.95 mm above the end of the tip."""
-    steps, *_ = await run(Choices(ladders=BOTH))
-    heights = {step[3] for step in steps if step[0] == "move" and tube_at(step[1], step[2]) == "buffer tube"}
-    assert heights and min(heights) + 30.95 > 47.35 + 1
+async def test_all_heights_are_those_that_the_owner_has_tried_on_the_real_robot(quick):
+    """As in the original: the drawings do not count here. In the samples also 1 mm higher, for mixing."""
+    steps, *_ = await run(Choices(strips=6, ladders=BOTH))
+    lowest = {}
+    for step in steps:
+        if step[0] == "move" and step[3] < 40 and step[2] > 130:
+            place = tube_at(step[1], step[2])
+            lowest.setdefault(place if isinstance(place, str) else f"strip {2 * ((place - 1) // 16) + (1 if place % 2 else 2)}", set()).add(round(step[3], 2))
+    tried = {name: height for name, (_, _, _, height) in POINTS.items()}
+    assert lowest["buffer tube"] == {tried["eppendorf_LB"]}
+    assert (lowest["ladder_1"], lowest["ladder_2"]) == ({tried["eppendorf_ladder_1"]}, {tried["eppendorf_ladder_2"]})
+    assert {height for place, heights in lowest.items() if place.startswith("buffer strip") for height in heights} == {tried["PCR_strip_LB"]}
+    for number in range(1, 7):
+        assert lowest[f"strip {number}"] == {tried[f"PCR_strip_{number}"], round(tried[f"PCR_strip_{number}"] + 1, 2)}
 
 
 async def test_only_the_tips_that_the_plan_takes_are_used(quick):
@@ -381,7 +386,7 @@ async def test_tips_that_a_stopped_run_has_left_on_the_pipette(quick):
     await robot.left_pipette.discard_tips(allow_nonzero_volume=True)
     with pytest.raises(NotReady) as stop:
         await main(robot, deck, gels.plan(choices), gels.tips, say=lambda text: None)
-    assert "Throw them away" not in str(stop.value) and "In strip 1 there must be at least 10 µL, and 6 µL are there." in str(stop.value)
+    assert "Throw them away" not in str(stop.value) and "In strip 1 there must be at least 10 µL, and 7 µL are there." in str(stop.value)
 
 
 async def test_a_memory_that_cannot_be_written_does_not_end_the_run(quick, tmp_path, monkeypatch):
@@ -526,8 +531,8 @@ def less(name, volume):
     (without("PCR_strip_4"), "Not on the deck, but the plan needs it: PCR_strip_4."), (without("gel1_adapter"), "the plan needs it: gel1."),
     (without("eppendorf_LB"), "the plan needs it: eppendorf_LB."), (without("tiprack_20_main"), "no tip rack in slot 10"),
     (without("eppendorf_ladder_1"), "eppendorf_ladder_1"),
-    (less("eppendorf_LB", 200), "In the tube of loading buffer there must be at least 312 µL, and 200 µL are there."),
-    (less("eppendorf_ladder_1", 11), "In ladder 1 there must be at least 12 µL"),
+    (less("eppendorf_LB", 100), "In the tube of loading buffer there must be at least 142 µL, and 100 µL are there."),
+    (less("eppendorf_ladder_1", 9), "In ladder 1 there must be at least 10 µL"),
     (lambda deck: deck.get_resource("PCR_strip_2").get_item("C1").tracker.set_volume(9), "In strip 2 there must be at least 10 µL, and 9 µL are there."),
     (lambda deck: deck.get_resource("gel1_right_lane1").get_item("H1").tracker.set_volume(5), "in the wells of line 2 of gel 1 already. Put a new gel there."),
     (lambda deck: deck.slots[9].get_item("B2").tracker.remove_tip(commit=True), "slot 10 has no tip at B2")])
@@ -551,7 +556,7 @@ async def test_a_plan_that_is_not_ready_does_not_begin():
     gels = Gels()
     deck = gels.deck(Choices())
     robot, recorder = await recorded_ot2(deck)
-    with pytest.raises(NotReady, match="Load 12 µL or less"):
+    with pytest.raises(NotReady, match="Load 10 µL or less"):
         await main(robot, deck, gels.plan(Choices(to_load=15)), gels.tips)
     with pytest.raises(NotReady, match="on the left mount"):
         other, recorder_2 = await recorded_ot2(deck, mount="right")

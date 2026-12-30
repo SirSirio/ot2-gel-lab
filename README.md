@@ -38,9 +38,9 @@ There are two protocols. The first is a faithful copy of the original, with its 
 | The commands | PyLabRobot's own driver, unchanged. Its connection leads to a simulated robot, and not to a network |
 | The printed parts | from the owner's own files for the printer, within 0.05 mm |
 | The OT-2 | an own 3D model, from the maker's manual and open data; the height of the deck is measured in pictures (±3 mm). The backs and insides are partly guesses |
-| Places in the original protocol | found by trying on a real OT-2. The better protocol takes the places of the racks from the drawings |
+| Places in the original protocol | found by trying on a real OT-2. The better protocol keeps its heights, and takes the places of the racks from the drawings |
 | Speeds | published by Opentrons. Short rests and homing upwards are estimates |
-| Strips and 1.5 mL tubes | their brands are not known, so their insides are estimates |
+| Strips and 1.5 mL tubes | their brands are not known. The 1.5 mL tube is assumed to be an Eppendorf Safe-Lock, whose inside Opentrons has measured; the strips fit a data sheet of Brand at rim and depth, and their bottom is an estimate |
 | Gel wells | from the maker's photo of the comb: about 11 µL |
 | How liquids behave | very simple: mixing is perfect at once, nothing drips or sticks, and no gel runs |
 
@@ -50,7 +50,7 @@ There are two protocols. The first is a faithful copy of the original, with its 
 
 Racks for two PCR strips each, with the numbers of the samples on them, a rack for the buffer strip and three 1.5 mL tubes, an adapter plate on which four racks stand, and an adapter for the gel casting stand. They were designed and printed by the owner of this repository.
 
-Here they are as pictures for the 3D lab (`.glb`), drawn again with fewer triangles, and as numbers with their sources in [src/plr_models/gel_parts/spec.json](src/plr_models/gel_parts/spec.json). **The files for a printer are not in this repository.** Strips, tubes, tips and
+Here they are as pictures for the 3D lab (`.glb`), drawn again with fewer triangles, and as numbers with their sources in [src/plr_models/gel_parts/spec.json](src/plr_models/gel_parts/spec.json). **The files for a printer are in [print/](print/README.md).** Strips, tubes, tips and
 the casting stand (Embi Tec RunOne MultiCaster) are bought things and drawn from public data and from pictures.
 
 ## To a real OT-2
@@ -68,6 +68,7 @@ What was decided and why: [docs/design.md](docs/design.md). How it came about: [
 
 | Folder | What is in it |
 |---|---|
+| `print/` | the printed parts, as files for a 3D printer |
 | `src/ot2/gels/` | the better protocol: the plan, the run, the memory of the tips |
 | `src/ot2/protocol/` | the faithful copy of the original |
 | `src/ot2/desk/` | the page that prepares a run, and its server |

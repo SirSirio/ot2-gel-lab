@@ -9,28 +9,29 @@ Nothing of this has run on one. Hand on the emergency stop, 2 strips, trays with
    move by that amount. Take one tip, go over one well of the tray, and look how high it ends (`../protocol/NOTES.md` says more).
 2. **Places that moved to the right**, because the racks are taken 31.94 mm apart, as they are drawn, and not 31.35: strips 3 and 4 by 0.6 mm, strip 5 by 1.1,
    strip 6 by 1.6, the buffer strip and the three tubes by 1.7. Does each tip go into the middle of its tube?
-3. **New heights:** 17.5 mm in the tube of buffer (the original 8.2), 10.5 in the ladder tubes (8.1 to 8.2), or 13.0 for a ladder at the left. Does the tip of buffer stay in the liquid to the end?
-4. **Empty nozzles.** While the tip is in ladder 1, one of them hangs 6 mm deep in the open tube of ladder 2, 1 mm beside its middle. Look from the side.
+3. **Heights** are those of the original, also in the three tubes (8.1 to 8.2). Only for a ladder at the left it is 13.0: nobody has tried that. But the places are now up to 1.7 mm
+   further to the right, and both together have never run.
+4. **Empty nozzles.** While the tip is in ladder 1, one of them hangs 8 mm deep in the open tube of ladder 2, 1 mm beside its middle. While it is in the
+   buffer, nozzle 8 comes on the rim of ladder 2, by the drawings. The owner: it may touch, and it was no harm. Look from the side.
 5. **The front of line 2.** For the back halves of strips 3 and 4 the pipette stands 7 mm from the front end of its travel, and the empty nozzles hang before
    the gel. Is the way free there, also with the door closed?
-6. **Mixing on the floor of the tube.** The original mixed 1 mm higher. Do all 8 tips go up and down? If one sits tight on the floor: 0.5 mm higher.
-   And is the colour even after 5 times, with 10 and with 30 µL in the tube?
+6. **Mixing**, 1 mm over the lowest point, as the original. Is the colour even after 5 times, with 10 and with 30 µL in the tube? Do the tips draw air with 3 to 5 µL?
 7. **A ladder at the left, with one tip on the 4th nozzle.** At the pick up the back nozzle stands 27 mm behind the rack in slot 10: is the way free there? Does the
    tip sit straight and tight, though the pipette presses with only one tip, in its middle? In the ladder tube three empty nozzles stand behind the tip, over the
    open lid of the tube: look from the side. And does the tip meet the first well?
-8. **The air stays in the tip.** Does the whole sample come out? If a drop hangs: `AIR_INTO_THE_GEL = 1.0` in `plan.py`, as in the original. Then look for bubbles.
+8. **No air is drawn.** Does the whole sample come out? If a drop hangs: draw 1 µL of air before, and give it after the sample, as the original does. Then look for bubbles.
 
 After an error or a stop the tips stay on the pipette. `main` says so and does not begin again before they are thrown away.
 
 ## Try it (nothing moves, nothing is sent anywhere)
 ```
-.venv\Scripts\python -m src.ot2.gels --strips 6 --in-tube 10 --to-load 6
+.venv\Scripts\python -m src.ot2.gels --strips 6 --in-tube 10 --to-load 5
 .venv\Scripts\python -m src.ot2.gels --strips 12 --ladder none --buffer in_samples
 ```
 In a program:
 ```python
 tips = Tips.load("runs/ot2/tips.json")
-plan = make_plan(Choices(strips=6, in_tube=10, to_load=6), tips)
+plan = make_plan(Choices(strips=6, in_tube=10, to_load=5), tips)
 await main(robot, deck, plan, tips, say=print)
 ```
 
@@ -69,18 +70,18 @@ the other halves make room for that. If a run is stopped between a strip and its
 | columns of tips always from column 1, whatever is left | each tip is remembered from run to run; too few: the run does not begin and says which rack |
 | buffer strip: the run could stop half way, because the next filling did not fit into the tip | equal portions of at most 18 µL, nothing left over in the tip |
 | buffer counted for what is loaded | counted for what is in the tube: one sixth of the mixture |
-| 1 µL of air pushed into the well after each sample | the air stays in the tip |
-| ladders also on a gel without samples | only beside lines with samples; in the narrow well at most 6 µL, more does not fit |
+| 1 µL of air, drawn first so that the tip is never empty, and pushed into the well after each sample | no air. PyLabRobot sends `pushOut: 0`, and with that an emptied tip may draw again |
+| ladders also on a gel without samples | only beside lines with samples; at most 5 µL: the narrow well holds about 6 |
 | mistakes noticed half way | everything is checked before the robot moves, also each pick up |
-| at the tube of buffer the front nozzle comes down on the rim of the ladder 2 tube (by the shapes) | the tip stays high in that tube, so nothing is touched |
 
 ## Numbers that are our choice
-- **200 µL stay in the tube of buffer.** By the drawing 112 µL are below the tip. But the floor may be 1.5 mm lower, as the calibration of the original says: then 153.
-- **Mixing:** 5 times with 60 % of the mixture, at most 18 µL, at the bottom, where the heavy buffer lies. Above 30 µL in the tube one stroke moves less than
-  half of the mixture, a common rule for mixing with a pipette: then there is a warning. What really is enough only dye can show.
+- **30 µL stay in the tube of buffer.** The tip goes down to its floor, so this is only a spare.
+- **Mixing:** 5 times with half of the mixture, at most 18 µL, 1 mm over the lowest point. The owner decided it: more makes bubbles, and lower the tips push the
+  strip down. Above 30 µL in the tube one stroke moves less than half, and there is a warning. Below 5 µL there is one, too, and below 3 the run does not begin: then
+  the tips would draw air. What really is enough only dye can show.
 - Spare in each tube of the buffer strip: 2 µL as in the original, 3 µL for 12 strips, because each dip takes a little away on the outside of the tip.
-- 30 µL stay in a tube of ladder; 4 are below the tip. If a ladder at the left comes from it, 60: there the tip stays 2.5 mm higher, and up to 52 are below it.
-- A well holds about 11 µL (page of the maker of the comb). Above that there is a warning, and the run may begin.
+- 30 µL stay in a tube of ladder. If a ladder at the left comes from it, 60: there the tip stays 5 mm higher, and up to 52 are below it.
+- A well holds about 11 µL (page of the maker of the comb). At most 10 are loaded, and 5 of a ladder: the owner's limits.
 
 ## The tips
 `runs/ot2/tips.json`. A tip counts as used just before it is picked up, so also if the run is stopped in that moment. Whole strips take the next complete

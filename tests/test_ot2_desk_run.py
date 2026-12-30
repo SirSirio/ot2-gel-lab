@@ -115,7 +115,7 @@ def test_two_runs_one_after_the_other(program, tmp_path):
     run = program.until("finished")
     assert run["step"] == run["of"] == len(plan["steps"]) and run["seconds_left"] == 0 and is_there(lab)
     rows = {row["thing"]: row for row in program.ask("run/state.json", url=lab)["table"]}
-    assert (rows["gel 1, line 1, samples"]["count"], rows["gel 1, line 1, samples"]["volume"]) == (16, "6")
+    assert (rows["gel 1, line 1, samples"]["count"], rows["gel 1, line 1, samples"]["volume"]) == (16, "5")
     for slot, names in plan["tips"].items():
         assert set(program.tips().gone(int(slot))) == {*names["used"], *names["now"]}
     second = program.start(**choices)
@@ -178,20 +178,15 @@ def test_a_choice_changed_while_the_files_are_read_does_not_stop_the_start(tmp_p
     assert said["state"] == "failed" and "has not begun" in said["text"], said
 
 
-def test_a_well_that_runs_over_was_warned_of_and_does_not_stop_the_start():
-    """12 uL into a well: the plan warns, the person starts all the same. Anything else that the trial run finds still stops it."""
-    protocol, choices = Gels(), Choices(strips=2, in_tube=20, to_load=12)
-    assert protocol.plan(choices).ready
-    done = asyncio.run(rehearse(protocol, choices))
-    assert "the rest runs over the gel" in done.wrong[0]
-    assert first_trouble(protocol, choices, done) == ""
-    assert "runs over" in first_trouble(protocol, Choices(strips=2), done), "nobody was warned of it"
+def test_what_the_trial_run_finds_stops_the_start_in_words_for_a_person():
+    done = asyncio.run(rehearse(Gels(), Choices(strips=2)))
+    assert first_trouble(done) == "", "that a nozzle brushes a tube at the owner's own heights is no trouble"
     done.wrong.append("The liquid of 8 tips is lost")
-    assert first_trouble(protocol, choices, done) == "The liquid of 8 tips is lost."
+    assert first_trouble(done) == "The liquid of 8 tips is lost."
     done.broken, done.error = "KeyError: 'x'", KeyError("x")
-    assert first_trouble(protocol, choices, done) == "", "words of Python are no answer for a person: see the next test"
+    assert first_trouble(done) == "", "words of Python are no answer for a person: see the next test"
     done.broken, done.error = "Put strip 2 into slot 7.", NotReady("Put strip 2 into slot 7.")
-    assert first_trouble(protocol, choices, done) == "Put strip 2 into slot 7."
+    assert first_trouble(done) == "Put strip 2 into slot 7."
 
 
 def until(robot: Robot, *states: str):

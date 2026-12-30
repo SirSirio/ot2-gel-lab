@@ -5,7 +5,7 @@ import { minutes } from "./order.js";
 const $ = (id) => document.getElementById(id);
 const FIELDS = ["strips", "in_tube", "to_load", "buffer", "ladders_start"];
 const WHERE = { strips: "the strips", in_tube: "sample volume", to_load: "volume for the wells", buffer: "the loading buffer", ladders: "the ladders", ladders_start: "the ladders at the left ends", tips: "new tips are needed" };
-let limits = { strips: [2, 12], in_tube: [1, 200], to_load: [1, 19] }, choices = null, change = () => {}, time = "", counted = [0, 0], stops = [];
+let limits = { strips: [2, 12], in_tube: [1, 200], to_load: [1, 10] }, choices = null, change = () => {}, time = "", counted = [0, 0], stops = [];
 
 export const listen = (more) => { change = more; };
 export const message = (one, more = "") => `<div class="says-${one.level}"><svg viewBox="0 0 20 20" aria-hidden="true">${one.level === "stop" ? '<circle cx="10" cy="10" r="9"/>' : '<path d="M10 1.5L19.2 18H.8Z"/>'}<path d="M10 6v5.4M10 14.3v.6" class="mark"/></svg><div>${one.level === "warning" ? inShort(one.text) : one.text}${more}</div></div>`;

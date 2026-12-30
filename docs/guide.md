@@ -95,7 +95,7 @@ drawing is not exact. A look at the real robot would tell:
 |---|---|---|
 | The tips slide down the walls of the strips | up to 1.7 mm beside the middle of the tube, more from rack to rack | the x of the strips in the protocol is a grid of 31.35 mm, and the printed racks stand 31.94 mm apart. The tip slides down the cone to the middle |
 | Tips press on the floor of the tubes | up to 0.9 mm below the drawn floor | the thickness of the plastic is an estimate, or the tip really presses on it |
-| Front nozzles at the buffer tube | nozzle 8 passes the rim of the ladder 2 tube, nozzle 5 that of ladder 1 | they hang 7 and 8 mm beside the middle of those tubes; the rim is drawn 6.4 mm wide to each side. **Worth a look at the real robot** |
+| Front nozzles at the buffer tube | nozzle 8 passes the rim of the ladder 2 tube, nozzle 5 that of ladder 1 | they hang 7 and 8 mm beside the middle of those tubes; the rim is drawn 6.4 mm wide to each side. The owner ran the original at these heights, and it was no harm |
 | Housing and ejector on the open lids of the tubes | less than 2 mm | a lid gives way |
 | Single tips | nothing | they hang on the back nozzle; for a ladder at the left end of a gel on the 4th one. On the front one the housing would stand in the tip rack of slot 10 (a test shows it) |
 
@@ -107,7 +107,7 @@ middle of its tube.
 **Not real:**
 - How full the tubes are at the start of the original protocol: 10 µL of sample in each tube, 1000 µL of buffer and 500 µL of each ladder. These are our choices.
 - How deep a tip must be in the liquid: a tip that ends up to 0.3 mm over the level still draws (liquid clings to it). An estimate.
-- A gel well holds 11 µL, as it is drawn. More than that runs over, and the page says so. How much a real one holds was not measured.
+- A gel well holds 11 µL, as it is drawn. The better protocol loads at most 10. With more, in the original, it runs over, and the page says so. How much a real one holds was not measured.
 - The P300 on the right mount is only there because it hangs on the owner's robot. The protocol does not use it.
 - Colours: the buffer is blue as in the owner's film. Samples and ladders have colours of our choice, or nobody would see which is which.
 - Mixing is perfect at once, and nothing drips, sticks or sinks. A gel well shows how much is in it, not whether it would swim out.

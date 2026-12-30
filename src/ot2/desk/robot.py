@@ -116,7 +116,7 @@ class Robot:
         trial = await self._try(told)
         protocol, choices, done = trial.protocol, trial.choices, trial.task.result()
         self._done = done
-        if text := first_trouble(protocol, choices, done):
+        if text := first_trouble(done):
             self._state, self._text = "failed", f"The robot has not begun. It tried the run out, and something goes wrong: {text}"
             return
         if done.broken:
@@ -163,16 +163,14 @@ class Robot:
                 return
 
 
-def first_trouble(protocol, choices, done) -> str:
-    """Why the run must not begin, in words that a person understands, or nothing. What the plan has warned of is no reason: the person has read it
-    and pressed Start."""
+def first_trouble(done) -> str:
+    """Why the run must not begin, in words that a person understands, or nothing."""
     from ..protocol.setup_check import NotReady
     if done.collisions:
         return done.collisions[0]["text"]
     if isinstance(done.error, NotReady):
         return done.broken
-    known = getattr(protocol, "is_known", lambda choices, text: False)
-    return next((f"{text}." for text in done.wrong if not done.broken and not protocol.is_known(choices, text)), "")
+    return next((f"{text}." for text in done.wrong if not done.broken), "")
 
 
 def _gel_run(protocol, choices, speed, theme: str):

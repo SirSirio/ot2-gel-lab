@@ -73,20 +73,23 @@ def test_ladders_only_beside_samples(strips, lines):
 def test_another_ladder_for_each_line():
     found = plan(ladders={"1-1": "ladder_2", "1-2": "none", "2-1": "ladder_1"})
     assert [(step.line, step.ladder) for step in found.steps if step.kind == "ladder"] == [(1, "ladder_2")]
-    assert found.ladder_needed("ladder_2") == 6 + 30
+    assert found.ladder_needed("ladder_2") == 5 + 30
 
 
-def test_a_ladder_well_takes_at_most_6():
-    assert (plan(to_load=4).ladder_volume, plan(to_load=10).ladder_volume) == (4, 6)
+def test_a_ladder_is_as_much_as_a_sample_and_at_most_5():
+    assert (plan(to_load=4).ladder_volume, plan(to_load=10).ladder_volume) == (4, 5)
+    at_both_ends = plan(to_load=10, ladders_start=starts("ladder_1")).to_json()
+    assert (at_both_ends["volumes"]["ladder"], at_both_ends["volumes"]["ladder_start"]) == (5, 5)
+    assert [step["text"][:9] for step in at_both_ends["steps"] if step["kind"] == "ladder"] == ["Load 5 µL"] * 3
 
 
 # ---- volumes
 
 def test_volumes_of_the_normal_choices():
     found = plan()
-    assert found.to_json()["volumes"] == {"buffer_per_tube": 2, "mixture": 12, "left_in_tube": 6, "to_load": 6, "ladder": 6, "ladder_start": 6}
-    assert (found.in_buffer_strip, found.buffer_portions, found.buffer_needed) == (14, [14], 8 * 14 + 200)
-    assert found.to_mix == pytest.approx(7.2)
+    assert found.to_json()["volumes"] == {"buffer_per_tube": 2, "mixture": 12, "left_in_tube": 7, "to_load": 5, "ladder": 5, "ladder_start": 5}
+    assert (found.in_buffer_strip, found.buffer_portions, found.buffer_needed) == (14, [14], 8 * 14 + 30)
+    assert found.to_mix == pytest.approx(6)
 
 
 def test_the_buffer_is_for_what_is_in_the_tube_and_not_for_what_is_loaded():
@@ -96,8 +99,8 @@ def test_the_buffer_is_for_what_is_in_the_tube_and_not_for_what_is_loaded():
 
 
 def test_how_much_goes_up_and_down():
-    """60 % of the mixture. Very little: enough for the pipette, but never all of it, or the tip draws air. At most what the tip holds."""
-    assert [round(plan(in_tube=volume, to_load=1, strips=2).to_mix, 2) for volume in (1, 1.2, 1.5, 5, 25, 95)] == [0.96, 1, 1.08, 3.6, 18, 18]
+    """Half of the mixture. Very little: enough for the pipette, but never all of it, or the tip draws air. At most 18 µL."""
+    assert [round(plan(in_tube=volume, to_load=1, strips=2).to_mix, 2) for volume in (1, 1.2, 1.5, 5, 25, 95)] == [0.96, 1, 1, 3, 15, 18]
 
 
 def test_buffer_that_is_in_the_samples_already():
@@ -110,11 +113,11 @@ def test_buffer_that_is_in_the_samples_already():
 @pytest.mark.parametrize("strips", range(2, 13))
 def test_every_portion_of_buffer_fits_into_the_tip(strips):
     """The original stopped half way here: a trace stayed in the tip each time, and the next filling did not fit."""
-    in_tube = 1.0
+    in_tube = 3.0
     while (found := plan(strips=strips, in_tube=in_tube, to_load=1)).ready:
         assert max(found.buffer_portions) <= 18 and min(found.buffer_portions) >= 1
         assert sum(found.buffer_portions) == pytest.approx(strips * in_tube / 5 + max(2, strips / 4))
-        assert found.in_buffer_strip <= 200 and found.buffer_needed <= 1400 and found.buffer_per_tube + 1 <= 20
+        assert found.in_buffer_strip <= 200 and found.buffer_needed <= 1400 and found.buffer_per_tube <= 20
         in_tube += 0.7
     assert in_tube > 50
 
@@ -124,9 +127,11 @@ def test_every_portion_of_buffer_fits_into_the_tip(strips):
 @pytest.mark.parametrize("choices, field, says", [
     (dict(strips=1), "strips", "2 to 12"), (dict(strips=13), "strips", "2 to 12"), (dict(strips=2.5), "strips", "2 to 12"),
     (dict(in_tube=0), "in_tube", "at least 1"), (dict(in_tube=-3), "in_tube", "at least 1"), (dict(in_tube=float("nan")), "in_tube", "at least 1"),
-    (dict(in_tube=96), "in_tube", "at most 95"), (dict(in_tube=70, strips=12), "in_tube", "at most 61"),
-    (dict(to_load=0.5), "to_load", "at least 1"), (dict(to_load=12.1), "to_load", "Load 12 µL or less"),
-    (dict(to_load=10.5, buffer="in_samples"), "to_load", "Load 10 µL or less"), (dict(to_load=19.5, in_tube=50), "to_load", "19 µL or less"),
+    (dict(in_tube=2.9, to_load=1), "in_tube", "at least 3 µL"), (dict(in_tube=2.9, to_load=1), "in_tube", "by hand"),
+    (dict(in_tube=101), "in_tube", "at most 100"), (dict(in_tube=71, strips=12), "in_tube", "at most 70"),
+    (dict(to_load=0.5), "to_load", "at least 1"), (dict(in_tube=5, to_load=6.1), "to_load", "Load 6 µL or less"),
+    (dict(in_tube=8, to_load=8.5, buffer="in_samples"), "to_load", "Load 8 µL or less"), (dict(to_load=10.1, in_tube=50), "to_load", "Load 10 µL or less"),
+    (dict(to_load=12), "to_load", "holds about 11"),
     (dict(buffer="maybe"), "buffer", "Choose"), (dict(ladders={"1-1": "ladder_3"}), "ladders", "ladder 1, ladder 2 or none"),
     (dict(ladders_start={"1-1": "both"}), "ladders_start", "ladder 1, ladder 2, or none")])
 def test_what_stops(choices, field, says):
@@ -137,8 +142,8 @@ def test_what_stops(choices, field, says):
 
 
 @pytest.mark.parametrize("choices, field, says", [
-    (dict(in_tube=31), "in_tube", "do not mix well"), (dict(to_load=11.5, in_tube=20), "to_load", "holds about 11"), (dict(in_tube=4, to_load=3), "in_tube", "only 0.8 µL of buffer"),
-    (dict(to_load=12), "to_load", "Nothing would stay"), (dict(to_load=11.5, in_tube=10), "to_load", "holds about 11")])
+    (dict(in_tube=31), "in_tube", "do not mix well"), (dict(in_tube=4, to_load=3), "in_tube", "only 0.8 µL of buffer"),
+    (dict(in_tube=4, to_load=3), "in_tube", "draw a little air while they mix"), (dict(in_tube=5, to_load=6), "to_load", "Nothing would stay")])
 def test_what_is_only_a_warning(choices, field, says):
     found = plan(**choices)
     assert found.ready and any(one.field == field and says in one.text and one.level == "warning" for one in found.messages)
@@ -149,13 +154,14 @@ def test_the_normal_choices_have_nothing_to_say():
 
 
 def test_the_limits_themselves_are_allowed():
-    for choices in (dict(strips=2), dict(strips=12), dict(in_tube=95), dict(to_load=19, in_tube=50), dict(to_load=11, in_tube=20), dict(in_tube=5, to_load=5)):
+    for choices in (dict(strips=2), dict(strips=12), dict(in_tube=100), dict(in_tube=3, to_load=1), dict(in_tube=1, to_load=1, buffer="in_samples"), dict(to_load=10, in_tube=50), dict(in_tube=5, to_load=5)):
         assert plan(**choices).ready, choices
-    assert plan(to_load=11, in_tube=20).messages == [] and plan(in_tube=30).messages == [] and plan(in_tube=95, buffer="in_samples").messages == []
+    assert plan(to_load=10, in_tube=20).messages == [] and plan(in_tube=30).messages == [] and plan(in_tube=95, buffer="in_samples").messages == []
 
 
-def test_mixing_is_good_as_long_as_a_stroke_moves_half_of_it():
-    assert all(plan(in_tube=volume).to_mix >= plan(in_tube=volume).mixture / 2 for volume in range(2, 31))
+def test_a_stroke_moves_half_of_the_mixture_and_never_more():
+    for volume in range(2, 31):
+        assert plan(in_tube=volume, to_load=1).to_mix == pytest.approx(plan(in_tube=volume, to_load=1).mixture / 2)
     assert plan(in_tube=31).to_mix < plan(in_tube=31).mixture / 2
 
 
@@ -222,13 +228,14 @@ def starts(*ladders) -> dict[str, str]:
 
 
 def test_without_ladders_at_the_left_every_step_is_as_it_was_before_they_could_be_chosen():
-    """ot2_gels_steps_before.json: kind, text, tips, wells and seconds of each step, as a hash, written down with the plan of 53f4b3b."""
+    """ot2_gels_steps_before.json: what each step takes and where it goes, as a hash, written down with the plan of 76ccb43. Not the volumes and times:
+    those were changed on purpose afterwards."""
     used = Tips({10: {"E1", "F1", "G1", "H1", "A2", "B2", "C2", "D2"}, 11: {"H12", "G12"}})
     before, count = json.loads(pathlib.Path(__file__).with_name("ot2_gels_steps_before.json").read_text(encoding="utf-8")), 0
     for strips, buffer in itertools.product(range(2, 13), ("mix", "in_samples")):
         for ladders in (Choices().ladders, {}, {"1-1": "ladder_2", "1-2": "ladder_1", "2-2": "ladder_2"}):
             for tips in (Tips(), used):
-                steps = [[s.kind, s.text, s.tips, s.slot, s.wells, round(s.seconds, 3)] for s in plan(tips, strips=strips, buffer=buffer, ladders=ladders).steps]
+                steps = [[s.kind, s.strip, s.half, s.gel, s.line, s.ladder, s.tips, s.slot, s.wells] for s in plan(tips, strips=strips, buffer=buffer, ladders=ladders).steps]
                 assert hashlib.sha256(json.dumps(steps).encode()).hexdigest()[:16] == before[f"{strips} {buffer} {len(ladders)} {len(tips.gone(10))}"]
                 count += 1
     assert count == len(before) == 132
@@ -281,8 +288,8 @@ def test_the_steps_for_a_ladder_at_the_left():
 
 def test_how_much_of_a_ladder_must_be_there():
     both = plan(ladders={"1-1": "ladder_1", "1-2": "ladder_2"}, ladders_start=starts("ladder_2", "ladder_2"), to_load=9)
-    assert (both.ladder_needed("ladder_1"), both.ladder_needed("ladder_2")) == (6 + 30, 6 + 2 * 9 + 60)
-    assert {one["id"]: one["amount"] for one in both.to_json()["deck"]}["ladder_2"] == "90 µL or more"
+    assert (both.ladder_needed("ladder_1"), both.ladder_needed("ladder_2")) == (5 + 30, 5 + 2 * 5 + 60)
+    assert {one["id"]: one["amount"] for one in both.to_json()["deck"]}["ladder_2"] == "80 µL or more"
 
 
 def test_the_tube_that_is_not_used_stands_in_the_list_for_the_deck():
@@ -355,12 +362,12 @@ def test_what_to_put_on_the_deck():
         ("strips_1", "strips", 7, "Samples 1 to 16", "strips 1 and 2"), ("strips_3", "strips", 7, "Samples 17 to 32", "strips 3 and 4"),
         ("strips_5", "strips", 7, "Samples 33 to 48", "strips 5 and 6"), ("strips_7", "strips", 8, "Samples 49 to 64", "strips 7 and 8"),
         ("strips_9", "strips", 8, "Samples 65 to 79, odd numbers only", "strip 9"),
-        ("buffer_strip", "buffer_strip", 7, "Buffer strip", "8 empty tubes"), ("buffer", "buffer", 7, "Loading buffer (6x)", "370 µL or more"),
+        ("buffer_strip", "buffer_strip", 7, "Buffer strip", "8 empty tubes"), ("buffer", "buffer", 7, "Loading buffer (6x)", "200 µL or more"),
         ("ladder_1", "ladder", 7, "Ladder 1", "40 µL or more"), ("ladder_2", "ladder", 7, "Ladder 2", "40 µL or more"),
         ("gel_1", "gel", 1, "Gel 1", "wells empty"), ("gel_2", "gel", 2, "Gel 2", "wells empty")]
     notes = {one["id"]: one["note"] for one in told}
     assert notes["strips_1"] == "10 µL in each tube" and notes["strips_9"] == "10 µL in each tube. The rack says 17 to 32"
-    assert notes["buffer"] == "In the back hole. About 200 µL stay in the tube"
+    assert notes["buffer"] == "In the back hole. About 30 µL stay in the tube"
     alone = plan(strips=2, buffer="in_samples", ladders={}).to_json()["deck"]
     assert [one["id"] for one in alone] == ["tips_10", "strips_1", "gel_1"]
 
@@ -394,7 +401,8 @@ def test_when_each_step_starts():
 
 def test_title_and_limits():
     assert (plan(strips=2).to_json()["title"], plan(strips=8).to_json()["title"]) == ("16 samples on one gel", "64 samples on two gels")
-    assert plan().to_json()["limits"] == {"strips": [2, 12], "in_tube": [1, 95], "to_load": [1, 19]}
+    assert plan().to_json()["limits"] == {"strips": [2, 12], "in_tube": [3, 100], "to_load": [1, 10]}
+    assert plan(buffer="in_samples").to_json()["limits"]["in_tube"] == [1, 200]
     for choices in (dict(strips=12), dict(strips=12, buffer="in_samples"), dict(strips=2)):
         most = plan(**choices).to_json()["limits"]["in_tube"][1]
         assert plan(**choices, in_tube=most).ready and not plan(**choices, in_tube=most + 1).ready

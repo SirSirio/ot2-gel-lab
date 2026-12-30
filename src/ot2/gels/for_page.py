@@ -9,7 +9,7 @@ import math
 from dataclasses import asdict
 
 from .plan import (FEWEST_STRIPS, HOMING, LADDER_NAMES, LEAST, LEFT_IN_BUFFER_TUBE, MOST_STRIPS, MOST_TO_LOAD, STRIPS_ON_A_GEL, WELLS_IN_A_LINE, Plan,
-                   Step, gels_for, most_in_tube, number_of, samples_of)
+                   Step, gels_for, least_in_tube, most_in_tube, number_of, samples_of)
 from .tips import SINGLE_TIPS, STRIP_TIPS, Tips
 
 
@@ -20,14 +20,14 @@ def to_json(plan: Plan) -> dict:
     return {
         "title": f"{count} samples on {on}" if FEWEST_STRIPS <= choices.strips <= MOST_STRIPS else "",
         "choices": asdict(choices),
-        "limits": {"strips": [FEWEST_STRIPS, MOST_STRIPS], "in_tube": [LEAST, most_in_tube(choices)], "to_load": [LEAST, MOST_TO_LOAD]},
+        "limits": {"strips": [FEWEST_STRIPS, MOST_STRIPS], "in_tube": [least_in_tube(choices), most_in_tube(choices)], "to_load": [LEAST, MOST_TO_LOAD]},
         "strips": [place_of_strip(strip, plan) for strip in range(1, STRIPS_ON_A_GEL * len(gels) + 1)],
         "wells": wells(plan, lines),
         "ladders": ladders(plan, lines),
         "steps": steps(plan),
         "volumes": {"buffer_per_tube": round(plan.buffer_per_tube, 2), "mixture": round(plan.mixture, 2),
                     "left_in_tube": round(max(plan.mixture - choices.to_load, 0), 2), "to_load": choices.to_load, "ladder": round(plan.ladder_volume, 2),
-                    "ladder_start": choices.to_load},
+                    "ladder_start": round(plan.ladder_volume, 2)},
         "tips": {"10": strip_tips(plan), "11": single_tips(plan)},
         "deck": deck(plan),
         "seconds": round(plan.seconds),

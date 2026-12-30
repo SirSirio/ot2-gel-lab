@@ -27,12 +27,13 @@ from pylabrobot.resources.opentrons import OTDeck
 
 from ..protocol.pipetting import Pipetting
 from ..protocol.places import Place
-from .plan import AIR, AIR_INTO_THE_GEL, INTO_THE_GEL, MIX_CYCLES, Plan, Step
+from .plan import INTO_THE_GEL, MIX_CYCLES, Plan, Step
 from .setup_check import check_setup, set_overlap_for_check, take_out_used_tips
 from .table import Table
 from .tips import Tips
 
 LIFT_MM, LIFT_SPEED = 10, 5     # mm, mm/s: so slowly the tips leave the gel, or they would pull the sample along
+MIX_HEIGHT = 1.0                # mm over the lowest point, as in the original: the racks and tips are not exact, and lower the tips push the strip down
 
 
 @dataclass
@@ -83,15 +84,15 @@ async def fill_buffer_strip(work: Work, step: Step) -> None:
 
 
 async def load_ladder(work: Work, step: Step) -> None:
-    """With one tip straight from its tube into the gel. No air and no buffer comes with it."""
+    """With one tip straight from its tube into the gel. No buffer comes with it."""
     p20m, plan, table = work.p20m, work.plan, work.table
     if step.at == "end":
-        nozzle, volume, well = 1, plan.ladder_volume, table.ladder_well(step.gel, step.line)
+        nozzle, well = 1, table.ladder_well(step.gel, step.line)
     else:
-        nozzle, volume, well = 4, plan.choices.to_load, table.wells(step.gel, step.line, [1])
+        nozzle, well = 4, table.wells(step.gel, step.line, [1])
     await take_tips(work, step, nozzle)
-    await p20m.aspirate(volume, table.ladder_tube(step.ladder, nozzle))
-    await into_the_gel(work, volume, well)
+    await p20m.aspirate(plan.ladder_volume, table.ladder_tube(step.ladder, nozzle))
+    await into_the_gel(work, plan.ladder_volume, well)
     await p20m.drop_tip()
 
 
@@ -99,15 +100,15 @@ async def load_samples(work: Work, step: Step) -> None:
     """A whole strip, or half of one. All with the same tips."""
     p20m, plan, samples = work.p20m, work.plan, work.table.strip(step.strip, step.half, len(step.tips))
     await take_tips(work, step)
-    await p20m.aspirate(AIR, work.table.air_over(samples))              # it stays above the liquid, and in the tip until the end
     if plan.buffer_per_tube:
         await p20m.aspirate(plan.buffer_per_tube, work.table.buffer_strip(step.half, len(step.tips)))
-        await p20m.dispense(plan.buffer_per_tube, samples)
-        for _ in range(MIX_CYCLES):                                     # at the bottom: there the heavy buffer lies
-            await p20m.aspirate(plan.to_mix, samples)
-            await p20m.dispense(plan.to_mix, samples)
-    await p20m.aspirate(plan.choices.to_load, samples)
-    await into_the_gel(work, plan.choices.to_load + AIR_INTO_THE_GEL, work.table.wells(step.gel, step.line, step.wells))
+        above_the_bottom = samples.higher(MIX_HEIGHT)
+        await p20m.dispense(plan.buffer_per_tube, above_the_bottom)
+        for _ in range(MIX_CYCLES):
+            await p20m.aspirate(plan.to_mix, above_the_bottom)
+            await p20m.dispense(plan.to_mix, above_the_bottom)
+    await p20m.aspirate(plan.choices.to_load, samples, force_direct=plan.buffer_per_tube > 0)       # after mixing straight down, without leaving the tube
+    await into_the_gel(work, plan.choices.to_load, work.table.wells(step.gel, step.line, step.wells))
     await p20m.drop_tip()
 
 
@@ -127,6 +128,6 @@ async def take_tips(work: Work, step: Step, nozzle: int = 1) -> None:
 
 
 async def into_the_gel(work: Work, volume: float, wells: Place) -> None:
-    """Slowly in, and slowly straight up again. Only the liquid goes out: the air stays in the tip, so no bubble lifts the sample out of its well."""
+    """All of it slowly in, and slowly straight up again. No air was drawn, so no bubble lifts the sample out of its well."""
     await work.p20m.dispense(volume, wells, flow_rate=INTO_THE_GEL)
     await work.p20m.move_to(wells.higher(LIFT_MM), speed=LIFT_SPEED, force_direct=True)

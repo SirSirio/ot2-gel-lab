@@ -31,36 +31,35 @@ LADDERS = ("none", "ladder_1", "ladder_2")
 LADDER_NAMES = {"ladder_1": "ladder 1", "ladder_2": "ladder 2"}
 
 # ---- volumes, all in µL
-AIR = 1.0                       # above the liquid in each tip that loads a gel. It stays in the tip
 TIP_HOLDS = 20.0
-MOST_TO_LOAD = TIP_HOLDS - AIR
 LEAST = 1.0                     # less than this the pipette is not made for
+LEAST_TO_MIX = 3.0              # in a tube, without the buffer: with less the tips would draw air while they mix, 1 mm over their lowest point. Tried in the lab
 WELL_HOLDS = 11.0               # a well of the gel, by the maker's page of the comb
-LADDER_WELL_HOLDS = 6.0         # the well for the ladder is narrower, measured in a photo of the comb
+MOST_TO_LOAD = 10.0             # into a well: the owner's limit, a little under what it holds
+MOST_LADDER = 5.0               # the same for a ladder. Its narrow well holds about 6, measured in a photo of the comb
 BUFFER_PORTION = 18.0           # the most at once from the buffer tube: so there is room for the trace that stays in the tip
 SPARE_IN_BUFFER_STRIP = 2.0     # in each tube of the buffer strip, more than the samples need
 SPARE_FOR_A_STRIP = 0.25        # or so much for each strip, if that is more: a tip that dips in takes a little away on its outside
 TUBE_HOLDS = 200.0              # a tube of a strip
 BUFFER_TUBE_HOLDS = 1400.0
-MIX_SHARE, MOST_TO_MIX = 0.6, 18.0      # so much of the mixture goes up and down
+MIX_SHARE, MOST_TO_MIX = 0.5, 18.0      # so much of the mixture goes up and down. The owner: not more than half, or there are bubbles
 WELL_MIXED_UP_TO = 30.0         # in a tube, without the buffer. Above it one stroke moves less than half of the mixture
-AIR_INTO_THE_GEL = 0.0          # after the sample. The original gives 1.0, all the air: for a try, if a drop stays in the tips
-LEFT_IN_BUFFER_TUBE = 200.0     # below the place where the tip draws: it stays high in that tube, see table.py
+LEFT_IN_BUFFER_TUBE = 30.0      # a spare, our choice: the tip goes down to the floor there
 LEFT_IN_LADDER_TUBE = 30.0
-LEFT_FOR_NOZZLE_4 = 60.0        # the same, if a ladder at the left comes from this tube: there the tip stays higher, see table.py
+LEFT_FOR_NOZZLE_4 = 60.0        # if a ladder at the left comes from this tube: there the tip stays higher, see table.py
 MIX_CYCLES = 5
 
 # ---- times, in seconds. The plunger's speeds are the real ones; the ways between were measured in the 3D lab, which moves as fast as a real OT-2
 FLOW, INTO_THE_GEL = 7.6, 1.0           # µL/s, and so slowly into the gel, or the sample would swirl out of its well
 HOMING, TAKE_AND_THROW, ONE_TRANSFER = 10.6, 9.9, 3.4       # the ways for one tip, and for one portion of buffer
-LADDER_WAYS, SAMPLE_WAYS, BUFFER_WAYS = 15.3, 16.4, 2.1     # the last one: the ways that mixing with buffer adds
+LADDER_WAYS, SAMPLE_WAYS, BUFFER_WAYS = 15.3, 15.5, 2.1     # the last one: the ways that mixing with buffer adds
 
 
 @dataclass(frozen=True)
 class Choices:
     strips: int = 6
     in_tube: float = 10.0                       # µL in each tube when the person puts the strips on the deck
-    to_load: float = 6.0                        # µL into each well of the gel, sample and buffer together
+    to_load: float = 5.0                        # µL into each well of the gel, sample and buffer together
     buffer: str = "mix"                         # "mix": the robot adds loading buffer. "in_samples": it is in the tubes already
     ladders: dict[str, str] = field(default_factory=lambda: {f"{gel}-{line}": "ladder_1" for gel, line in LINES})    # "gel-line" -> which
 
@@ -144,7 +143,8 @@ class Plan:
 
     @property
     def ladder_volume(self) -> float:
-        return min(self.choices.to_load, LADDER_WELL_HOLDS)
+        """In each well for a ladder, at both ends of a line."""
+        return min(self.choices.to_load, MOST_LADDER)
 
     @property
     def in_buffer_strip(self) -> float:
@@ -168,22 +168,21 @@ class Plan:
 
     def ladder_drawn(self, ladder: str) -> float:
         """In all wells together."""
-        return sum(self.ladder_volume if step.at == "end" else self.choices.to_load for step in self.steps if step.ladder == ladder)
+        return sum(self.ladder_volume for step in self.steps if step.ladder == ladder)
 
     def ladder_needed(self, ladder: str) -> float:
         """In the tube at the beginning, at least."""
         at_the_left = any(step.ladder == ladder and step.at == "start" for step in self.steps)
         return self.ladder_drawn(ladder) + (LEFT_FOR_NOZZLE_4 if at_the_left else LEFT_IN_LADDER_TUBE)
 
-    def seconds_for(self, kind: str, at: str | None = None) -> float:
+    def seconds_for(self, kind: str) -> float:
         load = self.choices.to_load
         if kind == "buffer":
             return TAKE_AND_THROW + 8 * (self.portions * ONE_TRANSFER + 2 * self.in_buffer_strip / FLOW)
         if kind == "ladder":
-            ladder = load if at == "start" else self.ladder_volume      # the first well is as large as those of the samples beside it
-            return LADDER_WAYS + ladder / FLOW + ladder / INTO_THE_GEL
+            return LADDER_WAYS + self.ladder_volume / FLOW + self.ladder_volume / INTO_THE_GEL
         mixing = BUFFER_WAYS + 2 * (self.buffer_per_tube + MIX_CYCLES * self.to_mix) / FLOW if self.buffer_per_tube else 0
-        return SAMPLE_WAYS + (AIR + load) / FLOW + load / INTO_THE_GEL + mixing
+        return SAMPLE_WAYS + load / FLOW + load / INTO_THE_GEL + mixing
 
     def to_json(self) -> dict:
         """The same for the page."""
@@ -270,7 +269,7 @@ def steps_for(choices: Choices, tips: NextTips) -> list[Step]:
     steps, plan = [], Plan(choices, [], [], {})                     # for its volumes
 
     def add(kind: str, text: str, slot: int, names: list[str], **more) -> None:
-        steps.append(Step(len(steps) + 1, kind, text, names, slot, seconds=plan.seconds_for(kind, more.get("at")), **more))
+        steps.append(Step(len(steps) + 1, kind, text, names, slot, seconds=plan.seconds_for(kind), **more))
     if choices.buffer == "mix":
         add("buffer", f"Fill the buffer strip: {plan.in_buffer_strip:g} µL of loading buffer into each of its 8 tubes", SINGLE_TIPS, tips.single())
     loads = loads_of(choices.strips)
@@ -291,7 +290,7 @@ def steps_for(choices: Choices, tips: NextTips) -> list[Step]:
         add("half" if half else "strip", text, STRIP_TIPS, names, strip=strip, half=half, gel=gel, line=line,
             wells=[place_of(sample)[2] for sample in reversed(samples)])
         if ladder:
-            add("ladder", f"Load {choices.to_load:g} µL of {LADDER_NAMES[ladder]} into the first well of line {line} of gel {gel}", STRIP_TIPS, [back],
+            add("ladder", f"Load {plan.ladder_volume:g} µL of {LADDER_NAMES[ladder]} into the first well of line {line} of gel {gel}", STRIP_TIPS, [back],
                 gel=gel, line=line, ladder=ladder, at="start")
     return steps
 
@@ -333,6 +332,8 @@ def messages_about(choices: Choices) -> list[Message]:
         stop("ladders_start", "For the first well of each line choose ladder 1, ladder 2, or none: then the sample stays there.")
     if not choices.in_tube >= LEAST:
         stop("in_tube", f"Say how much is in each tube: at least {LEAST:g} µL.")
+    elif not choices.in_tube >= least_in_tube(choices):
+        stop("in_tube", f"The robot can mix buffer into at least {LEAST_TO_MIX:g} µL. With less the tips draw air: mix it in by hand.")
     if not choices.to_load >= LEAST:
         stop("to_load", f"Load at least {LEAST:g} µL: the pipette cannot measure less.")
     if found:
@@ -342,29 +343,31 @@ def messages_about(choices: Choices) -> list[Message]:
     if choices.in_tube > most:
         stop("in_tube", f"With {choices.strips} strips the robot can work with at most {most:g} µL in each tube. Take a part of it into new strips.")
     if choices.to_load > MOST_TO_LOAD:
-        stop("to_load", f"A tip holds at most {MOST_TO_LOAD:g} µL here. Load {MOST_TO_LOAD:g} µL or less.")
+        stop("to_load", f"A well of the gel holds about {WELL_HOLDS:g} µL. Load {MOST_TO_LOAD:g} µL or less.")
     elif choices.to_load > plan.mixture + 1e-9:
         inside = f"{choices.in_tube:g} µL of sample and {plan.buffer_per_tube:g} µL of buffer" if plan.buffer_per_tube else f"{choices.in_tube:g} µL"
         stop("to_load", f"In each tube there are only {inside}. Load {plan.mixture:g} µL or less, or put more into the tubes.")
     elif choices.to_load > plan.mixture - LEAST:
         warn("to_load", f"Only {plan.mixture - choices.to_load:.2g} µL would stay in each tube. A tip may then draw air instead of the last drop."
              if plan.mixture - choices.to_load > 1e-9 else "Nothing would stay in the tubes. A tip may then draw air instead of the last drop.")
-    if MOST_TO_LOAD >= choices.to_load > WELL_HOLDS and choices.to_load <= plan.mixture + 1e-9:
-        warn("to_load", f"A well of the gel holds about {WELL_HOLDS:g} µL. The rest may run over into the next wells.")
     if choices.buffer == "mix" and plan.buffer_per_tube < LEAST:
         warn("in_tube", f"Each tube gets only {plan.buffer_per_tube:g} µL of buffer. Below {LEAST:g} µL the pipette is not exact: "
-                        f"take {5 * LEAST:g} µL of sample or more, or mix the buffer in by hand.")
+                        f"take {5 * LEAST:g} µL of sample or more, or mix the buffer in by hand. The tips may also draw a little air while they mix.")
     if choices.buffer == "mix" and WELL_MIXED_UP_TO < choices.in_tube <= most:
         warn("in_tube", f"Mix the buffer in by hand: above {WELL_MIXED_UP_TO:g} µL the tips do not mix well. "
                         "The heavy buffer may stay at the bottom of the tube. Or take a part into new strips.")
     return found
 
 
+def least_in_tube(choices: Choices) -> float:
+    return LEAST_TO_MIX if choices.buffer == "mix" else LEAST
+
+
 def most_in_tube(choices: Choices) -> float:
     if choices.buffer != "mix":
         return TUBE_HOLDS
     in_strip = min(TUBE_HOLDS, (BUFFER_TUBE_HOLDS - LEFT_IN_BUFFER_TUBE) / 8) - max(SPARE_IN_BUFFER_STRIP, choices.strips * SPARE_FOR_A_STRIP)
-    return float(math.floor(5 * min(MOST_TO_LOAD, in_strip / max(choices.strips, 1))))
+    return float(math.floor(5 * min(TIP_HOLDS, in_strip / max(choices.strips, 1))))
 
 
 def messages_about_tips(choices: Choices, steps: list[Step], tips: Tips) -> list[Message]:

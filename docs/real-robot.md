@@ -22,7 +22,7 @@ TIPS = "runs/ot2/tips-real.json"                # a memory of its own: the racks
 
 
 async def first_try():
-    choices, tips = Choices(strips=2, in_tube=10, to_load=6), Tips.load(TIPS)
+    choices, tips = Choices(strips=2, in_tube=10, to_load=5), Tips.load(TIPS)
     deck = Gels(tips).deck(choices)             # the racks, tubes and gels, with as much liquid as the plan needs
     robot = OT2(ADDRESS, deck=deck)
     await robot.setup()                         # this alone lets the robot move: it finds its zero
@@ -45,11 +45,11 @@ By hand, with the robot off or standing still:
 Then with the robot, slowly, one thing at a time. The full list with the reasons stands at the top of [src/ot2/gels/NOTES.md](../src/ot2/gels/NOTES.md). The heaviest points:
 
 1. **The length of the tips.** The calibration of the Opentrons app for the tip rack is not used, because PyLabRobot gives the rack another name. All heights move by that amount. Take one tip, go over one well of the empty tray, and look how high it ends.
-2. **The places of the racks.** Here they are 31.94 mm apart, as drawn. The original has 31.35, found by trying on the robot. Does each tip go into the middle of its tube?
-3. **Empty nozzles** beside the tubes of ladder and buffer: look from the side.
+2. **The places of the racks.** Here they are 31.94 mm apart, as drawn. The original has 31.35, found by trying on the robot. The heights are those of the original. This mix has never run: does each tip go into the middle of its tube, and does it end at its floor without pushing hard?
+3. **Empty nozzles** beside the tubes of ladder and buffer: look from the side. By the drawings nozzle 8 comes on the rim of the ladder 2 tube while the tip is in the buffer. With the original that was no harm, 1.7 mm further to the left.
 4. **The ladder at the left** hangs on the 4th nozzle. Does the tip sit straight and tight? Is the way behind the rack in slot 10 free?
 5. **The front of line 2:** the pipette stands 7 mm from the end of its travel. Is the way free, also with the door closed?
-6. **The air stays in the tip**, the original pushes it out. Does the whole sample come out?
+6. **No air is drawn**, and so nothing pushes the last drop out, as the original did. Does the whole sample come out?
 
 ## If something stops
 

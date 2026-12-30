@@ -1,7 +1,7 @@
 """Shows the plan of a run and tries it out against a robot on paper. Nothing moves and nothing is sent anywhere:
 
     python -m src.ot2.gels
-    python -m src.ot2.gels --strips 6 --in-tube 10 --to-load 6
+    python -m src.ot2.gels --strips 6 --in-tube 10 --to-load 5
     python -m src.ot2.gels --strips 12 --ladder none --buffer in_samples
 """
 

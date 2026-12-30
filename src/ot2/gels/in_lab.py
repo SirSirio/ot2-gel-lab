@@ -12,7 +12,7 @@ from src.plr_models.gel_parts import build_deck
 from ..gel import Gel, Liquid
 from .for_page import short
 from .load import take_out_used_tips
-from .plan import (LADDER_NAMES, LADDERS, LINES, MOST_STRIPS, STRIPS_ON_A_GEL, WELL_HOLDS, Choices, Plan, gels_for, make_plan, number_of, place_of,
+from .plan import (LADDER_NAMES, LADDERS, LINES, MOST_STRIPS, STRIPS_ON_A_GEL, Choices, Plan, gels_for, make_plan, number_of, place_of,
                    samples_of)
 from .table import from_the_back, wells_of
 from .tips import Tips
@@ -42,7 +42,6 @@ class Gels(Gel):
     places_called = {"Samples and tubes": "Samples 1 to 48", "Samples 7 to 12": "Samples 49 to 96"}
     in_gel = (0.82, 0.82, 0.82)                         # a little darker than in the tube, so each lane is seen on the blue gel
     first_step = 0                                      # switching the robot on, which is no step of the plan
-    known = []                                          # no contact is excused here
     Choices = Choices
     short = {"in_tube": "in-tube", "to_load": "to-load"}
 
@@ -69,7 +68,7 @@ class Gels(Gel):
         parser.add_argument("--strips", type=int, default=normal.strips, metavar="2-12", help="full strips of 8 samples (normally 6)")
         parser.add_argument("--in-tube", type=float, default=normal.in_tube, metavar="uL", help="so much is in each tube (normally 10)")
         parser.add_argument("--to-load", type=float, default=normal.to_load, metavar="uL",
-                            help="so much goes into each well of the gel, sample and buffer together (normally 6)")
+                            help="so much goes into each well of the gel, sample and buffer together (normally 5, at most 10)")
         parser.add_argument("--buffer", choices=("mix", "in_samples"), default=normal.buffer,
                             help="mix: the robot adds loading buffer (normal); in_samples: it is in the tubes already")
         parser.add_argument("--ladder", choices=LADDERS, default="ladder_1", help="beside every line of samples (normally ladder_1)")
@@ -175,10 +174,6 @@ class Gels(Gel):
         return super().what_is(name) + ring * bool(re.match(r"PCR_strip|eppendorf", name))
 
     # ---- the run
-
-    def is_known(self, choices: Choices, text: str) -> bool:
-        """`text`: what the lab has found in a trial run. True if the plan has warned of just that, and the person starts all the same."""
-        return choices.to_load > WELL_HOLDS and "the rest runs over the gel" in text
 
     async def run(self, robot, deck, choices, say, going) -> None:
         with self._goals(going):

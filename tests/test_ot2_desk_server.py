@@ -199,7 +199,7 @@ def test_start_goes_on_to_the_robot_and_back(desk, page):
 
 def test_start_says_what_must_be_changed_first(desk, page):
     status, told = page.post("/start", strips=6, to_load=50)
-    assert status == 409 and told["field"] == "to_load" and "19" in told["error"]
+    assert status == 409 and told["field"] == "to_load" and "10 µL" in told["error"]
     Tips.load(desk.tips_file).used(10, *(f"{row}{n}" for row in "ABCDEFGH" for n in range(1, 12)))
     status, told = page.post("/start", strips=6)
     assert status == 409 and told["field"] == "tips" and page.get("/run.json")[1]["state"] == "none"

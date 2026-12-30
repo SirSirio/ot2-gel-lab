@@ -27,6 +27,7 @@ The environment is made as the README says: Python 3.10, `requirements.txt`. Win
 | `src/ot2/protocol/` | the copy of the original. **It stays as it is, mistakes included** |
 | `src/ot2/desk/` | the page (`page/`) and its server. The page only draws; all numbers come from `plan.py` |
 | `src/ot2/` | the lab: `lab.py`, `machine.py`, `robot.py`, `world.py`, `clearance.py`, `show.py`; what each is for stands at the end of `docs/guide.md` |
+| `print/` | the printed parts, as files for a 3D printer |
 | `src/plr_models/` | 3D models: `spec.json` (numbers with sources), `build.py` (Blender), `NOTES.md`, `resource.py` |
 | `src/plr_look/`, `src/base/` | look of the 3D viewer; run panel, processes, reports. They come from a larger virtual lab of the owner |
 
@@ -56,5 +57,5 @@ Say how it was found ("without a robot, by running the code"), so that nobody th
 
 ## What must never get into this repository
 Names of institutions or companies where the work was done, e-mail addresses, local paths, own photos and films, files and pictures of others.
-Only with the owner's word: the files for the printer and the original protocol file. All of these may lie in `private/`, which git ignores.
+Only with the owner's word: the Fusion files of the printed parts and the original protocol file. (The files for the printer came in with it, on 2026-12-30: `print/`, without account number.) All of these may lie in `private/`, which git ignores.
 Look at `git diff --cached` before each commit. Commit and push only when the owner asks.

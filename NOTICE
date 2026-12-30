@@ -17,7 +17,7 @@ Opentrons (https://github.com/Opentrons/opentrons), Apache License 2.0
   - The 3D model of the OT-2 (src/plr_models/opentrons_ot2) is drawn anew after the maker's public manual, white paper and videos, and after own photos.
     The maker's sign on the cover is left out. The sources stand in its NOTES.md.
 
-Embi Tec, Thermo Fisher
+Embi Tec, Thermo Fisher, Brand
   - Sizes from their public pages, for the drawings of the casting stand, the comb and the strips. The sources stand in src/plr_models/gel_parts/spec.json.
 
 The shapes and numbers of the printed parts, and the original gel protocol, are the work of the owner of this repository.

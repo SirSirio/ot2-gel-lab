@@ -22,7 +22,13 @@ there are two decks: what the program believes, and what is really there. A wron
 | Ladder | chosen for each ladder well by itself, four for each gel: none, ladder 1 or ladder 2. At the left end (wells 1 and 25) it takes the place of the sample |
 | Ladder at the left | straight from its tube into the gel, right after its strip, with the one tip that stayed in the column, on the 4th nozzle. The strip is mixed and loaded with 7 tips in one go. No extra tips, and tube 1 is not used |
 | Ladders at the right | first, before all strips |
-| Rack spacing | the original has 31.35 mm, found by trying on the real robot, and it worked. The drawings say 31.94, and the better protocol uses that |
+| Rack spacing | the original has 31.35 mm, found by trying on the real robot, and it worked. The drawings say 31.94, and the better protocol uses that. Asked again on 2026-12-30, and so it stays: those points were found blindly, and the prints have some play |
+| Heights | those of the original, in all strips and tubes: they were tried. That an empty nozzle may touch a ladder tube while the tip is in the buffer was no harm. So the lab tells such a touch and does not stop |
+| Air | none. The original drew 1 µL first, because Opentrons refuses to draw again at a coordinate after a tip was emptied fully. PyLabRobot does not need that |
+| Mixing | 5 times with half of what is in the tube, never more, or there are bubbles. 1 mm over the lowest point, as in the original: prints and tips are not exact, and lower the tips push the strip down |
+| Into a well | normally 5 µL, at most 10. A ladder as much as a sample, at most 5 |
+| Brand of the tubes | not known. Assumed: Eppendorf |
+| Files for the printer | in the repository, in `print/`. The Fusion files are not |
 | Page | three proposals were made; the one with the gel in the middle was built |
 | Views | things are shown whole, from where a person could stand. Nothing is cut open |
 | The original | stays as it was, mistakes included, beside the better one |
@@ -33,8 +39,9 @@ there are two decks: what the program believes, and what is really there. A wron
 - **The racks stand where they are drawn, the gels where they were calibrated.** The points of the original for the gel lie inside the wells; its points for the tubes drift, up to 1.7 mm. It worked all the same, because a tip slides down the wall of a tube.
 - **Everything is checked before the robot moves:** tips, volumes, places, every pick-up, and the whole run in the simulation. A stop half way would cost samples.
 - **A tip counts as used in the moment it is picked up,** and so it does after a stop. The file is `runs/ot2/tips.json`.
-- **The air stays in the tip.** The original pushes it into the well; a bubble could lift the sample out. To be judged on a real robot.
-- **Contacts by our drawings are told, but are no collision,** where a thin tip slides or gel gives way. The pipette itself must touch nothing.
+- **A tip may be emptied fully and draw again.** Opentrons' Python way then refuses to draw at a coordinate, because the plunger may stand under its lowest place. PyLabRobot sends `pushOut: 0` with each dispense, and then the robot stays ready. Seen in Opentrons' engine (8.8.2), not on a robot. Without that 0 the filling of the buffer strip would stop.
+- **The robot mixes from 3 µL in a tube on.** With less, half of it leaves so little that the tips draw air 1 mm over the lowest point. Found in the lab, with an estimated tube.
+- **Contacts by our drawings are told, but are no collision,** where a thin tip slides or gel gives way, and at the three big tubes, where the owner's tried heights bring the pipette on lids and rims. Everywhere else the pipette itself must touch nothing.
 - **PyLabRobot is not changed.** What its viewer lacks is added while the page is served (`src/base/front.py`).
 
 ## What was wrong in the original

@@ -3,8 +3,8 @@
 A place is where the end of the BACK tip goes, in mm: x to the right and y to the back from the front left corner of a slot, z up from the deck.
 The other tips follow towards the front, 9 mm apart, as the tubes of a strip.
 
-The gels and all heights in the strips are the points that the owner calibrated on the real robot. The strips and tubes stand where the printed racks have
-their holes: the racks are 31.94 mm apart. (The original counts with 31.35 mm, found by trying; the tubes are wide enough for both.)
+The gels and all heights in the strips and tubes are the points that the owner calibrated on the real robot. The strips and tubes stand where the printed
+racks have their holes: the racks are 31.94 mm apart. (The original counts with 31.35 mm, found by trying; the tubes are wide enough for both.)
 """
 
 from pylabrobot.resources import Container, Coordinate, Resource
@@ -20,16 +20,15 @@ STRIP_HEIGHTS = (10.75, 11.35, 11.45)                       # z in the first, se
 BUFFER_STRIP = (3 * RACKS_APART + 6.46, 72.00, 11.20)
 TUBES_X = 3 * RACKS_APART + 20.95
 TUBES_Y = {"eppendorf_LB": 70.75, "eppendorf_ladder_1": 42.75, "eppendorf_ladder_2": 14.75}
-LADDER_HEIGHT = 10.5                                        # 0.75 mm over the inside of the floor: lower, the pipette presses on open lids
 
-# With one tip on the back nozzle the other nozzles hang in front of it, 31 mm higher than the end of the tip. The rims of the 1.5 mL tubes are 47 mm
-# high. So over the tube of buffer the tip stays high: it draws from the upper part of the liquid, and no nozzle touches the ladder tubes in front.
-# The original goes down to the floor there, and by the shapes the front nozzle then comes down on the rim of the tube of ladder 2.
-# In front of ladder 1 there is only the tube of ladder 2: one nozzle goes into its opening, the others pass beside it. So the tip can go deep.
-BUFFER_HEIGHT = 17.50
-# For a ladder at the left the tip hangs on the 4th nozzle, and three empty nozzles stand behind it, over the open lid of the tube. So the tip goes a
-# little to the left there and stays higher: then nothing comes nearer than 2 mm.
-FOR_NOZZLE_4 = Coordinate(x=-0.75, z=2.5)
+# The heights that the owner has tried on the real robot, down to the floor. With one tip on the back nozzle the other nozzles hang in front of it, 31 mm
+# higher than the end of the tip, and the rims of these tubes are 47 mm high. By the drawings nozzle 8 then comes on the rim of ladder 2 while the tip is
+# in the buffer, and the pipette presses on open lids. On the real robot that was no harm, so the lab only tells it (`known` in ../gel.py).
+BUFFER_HEIGHT = 8.20
+LADDER_HEIGHTS = {"ladder_1": 8.10, "ladder_2": 8.20}
+# For a ladder at the left the tip hangs on the 4th nozzle, and three empty nozzles stand behind it, over the open lid of the tube. Nobody has tried that.
+# So the tip goes a little to the left there and stays higher: then nothing comes nearer than 2 mm.
+NOZZLE_4_ASIDE, NOZZLE_4_HEIGHT = -0.75, 13.0
 
 # ---- slots 1 and 2: a gel with two lines of 24 wells, 4.5 mm apart, number 1 at the front, and behind each line a well for the ladder
 LINES_X = {1: 9.25, 2: 66.25}
@@ -64,8 +63,9 @@ class Table:
 
     def ladder_tube(self, ladder: str, nozzle: int = 1) -> Place:
         name = f"eppendorf_{ladder}"
-        place = self._place(name, 7, TUBES_X, TUBES_Y[name], LADDER_HEIGHT)
-        return place if nozzle == 1 else Place(place.name, place.point + FOR_NOZZLE_4, place.wells)
+        if nozzle != 1:
+            return self._place(name, 7, TUBES_X + NOZZLE_4_ASIDE, TUBES_Y[name], NOZZLE_4_HEIGHT)
+        return self._place(name, 7, TUBES_X, TUBES_Y[name], LADDER_HEIGHTS[ladder])
 
     def wells(self, gel: int, line: int, numbers: list[int]) -> Place:
         """`numbers`: the wells for the tips, from the back to the front."""
@@ -76,10 +76,6 @@ class Table:
 
     def ladder_well(self, gel: int, line: int) -> Place:
         return Place(f"gel {gel}, line {line}, ladder", self._point(gel, LINES_X[line], LADDER_WELL_Y, GEL_HEIGHT), (wells_of(self.deck, gel, line)[-1],))
-
-    def air_over(self, place: Place) -> Place:
-        """High above a place, where only air is."""
-        return Place(f"air over {place.name}", place.point + Coordinate(z=60), ())
 
     def _place(self, name: str, slot: int, x: float, y: float, z: float) -> Place:
         return Place(name, self._point(slot, x, y, z), tuple(from_the_back(self.deck.get_resource(name), self.deck)))

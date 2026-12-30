@@ -21,7 +21,7 @@ def in_the_gels(lab, plan) -> dict:
         line, to_load = [step.gel, step.line], plan.choices.to_load
         places = [("wells", well, to_load, [*line, well]) for well in step.wells]
         if step.kind == "ladder":
-            places = [("ladders", 0, plan.ladder_volume, line) if step.at == "end" else ("ladders_start", 1, to_load, line)]
+            places = [("ladders", 0, plan.ladder_volume, line) if step.at == "end" else ("ladders_start", 1, plan.ladder_volume, line)]
         for kind, well, wanted, told in places:
             full = volume.get((*line, well), 0) >= wanted - FULL
             if full or real.end is None or real.status in BROKEN_OFF:
