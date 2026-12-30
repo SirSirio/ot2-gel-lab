@@ -32,3 +32,4 @@ All eight were decided and built: no air, heights as in the original, mixing wit
 - Wrong on the way: with 2 µL in a tube the plan said "ready", and then the trial run refused, because the tips drew air while they mixed. Now the page says at that field that the robot mixes from 3 µL on.
 - One file for the printer held only a finished print job and no shape. The one in `print/` is the earlier file of the same part, with the sizes that the 3D model has.
 - The new protocol ran in Opentrons' own engine: 25 sets of choices, nothing refused, no difference.
+- The owner tried it in the 3D lab: "Works super good". One wish, built: racks without strips do not stand on the deck any more, in 3D and in the small picture of the deck.

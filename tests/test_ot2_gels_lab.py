@@ -74,6 +74,15 @@ def test_every_number_of_strips_with_ladders_at_the_left(strips, buffer):
     try_out(Choices(strips=strips, buffer=buffer, ladders=BOTH, ladders_start=dict.fromkeys(BOTH, "ladder_1" if strips % 2 else "ladder_2")))
 
 
+@pytest.mark.parametrize("buffer, ladders", [("mix", BOTH), ("in_samples", {})])
+@pytest.mark.parametrize("strips", range(2, 13))
+def test_a_rack_without_strips_does_not_come_onto_the_deck(strips, buffer, ladders):
+    """Nobody carries an empty rack to the robot. The one for buffer and ladders is always there."""
+    names = {thing.name for thing in Gels().deck(Choices(strips=strips, buffer=buffer, ladders=ladders)).get_all_children()}
+    assert {name for name in names if name.startswith("rack_") and "holder" not in name} == {f"rack_{number}" for number in range(1, (strips + 1) // 2 + 1)}
+    assert "buffer_rack" in names and "rack_holder_1" in names and ("rack_holder_2" in names) == (strips > 6)
+
+
 def test_what_things_are_called_with_a_ladder_at_the_left():
     gels, choices = Gels(), Choices(strips=3, ladders={}, ladders_start={"1-2": "ladder_2"})
     deck = gels.deck(choices)

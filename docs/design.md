@@ -28,6 +28,7 @@ there are two decks: what the program believes, and what is really there. A wron
 | Mixing | 5 times with half of what is in the tube, never more, or there are bubbles. 1 mm over the lowest point, as in the original: prints and tips are not exact, and lower the tips push the strip down |
 | Into a well | normally 5 µL, at most 10. A ladder as much as a sample, at most 5 |
 | Brand of the tubes | not known. Assumed: Eppendorf |
+| Racks on the deck | only those that hold strips: nobody carries an empty rack to the robot. The one for buffer and ladders always stands there |
 | Files for the printer | in the repository, in `print/`. The Fusion files are not |
 | Page | three proposals were made; the one with the gel in the middle was built |
 | Views | things are shown whole, from where a person could stand. Nothing is cut open |

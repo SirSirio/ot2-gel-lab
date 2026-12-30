@@ -99,6 +99,15 @@ def test_the_gel_shows_the_samples_of_the_plan(page, desk, strips, wells):
     assert page.ask("document.getElementById('title').textContent") == f"{8 * strips} samples on {'one gel' if strips < 7 else 'two gels'}"
 
 
+@pytest.mark.parametrize("strips", [2, 3, 4, 7, 12])
+def test_the_deck_shows_no_empty_rack(page, desk, strips):
+    desk.choices["strips"] = str(strips)
+    page.open(desk.server)
+    racks = page.ask("[...document.querySelectorAll('#deck-map .thing')].filter((e) => e.querySelector('[data-strip]')).map((e) => e.dataset.thing ?? 'an empty one')")
+    assert racks == [f"strips_{left}" for left in range(1, strips + 1, 2)]
+    assert page.ask("document.querySelectorAll('#deck-map .thing.extras').length") == 1
+
+
 def test_every_well_stands_where_the_plan_says(page, desk):
     """From the front to the back in the order of the numbers, line 2 to the right of line 1."""
     places = page.ask("[...document.querySelectorAll('#picture .well')].map((e) => { const b = e.querySelector('.dye').getBoundingClientRect(); return [+e.dataset.sample, b.x, b.y]; })")

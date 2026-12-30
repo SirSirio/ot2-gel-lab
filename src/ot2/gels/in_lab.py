@@ -114,8 +114,10 @@ class Gels(Gel):
             tube.tracker.set_volume(volume) if volume else tube.unassign()
         if not plan.buffer_per_tube:
             deck.get_resource("PCR_strip_LB").unassign()
+        for number in range((choices.strips + 1) // 2 + 1, MOST_STRIPS // 2 + 1):
+            deck.get_resource(f"rack_{number}").unassign()          # nobody carries an empty rack to the robot
         if choices.strips <= STRIPS_ON_A_GEL:
-            deck.slots[7].unassign()                    # the racks in slot 8, all empty
+            deck.slots[7].unassign()                    # the plate for them in slot 8
         take_out_used_tips(deck, self.tips)
         self._name_each(deck, plan)
         return deck

@@ -40,9 +40,9 @@ function map(is, coming) {
   for (let slot = 1; slot < 12; slot++) if (!full.has(slot) && !(slot > 3 && slot < 6 && full.has(slot - 3))) { const [x, y] = at(slot); out += draw.text(x + 63.9, y - 34, 26, "slot-name", slot); }
   const [tx, ty] = at(12); out += draw.rect(tx + 5, ty - 80, 118, 75, 4, "trash") + draw.text(tx + 64, ty - 37, 17, "trash-name", "Trash");
   for (const slot of ["10", "11"]) if (plan.tips[slot]) out += `<g ${state("tips_" + slot)}>${draw.tipRack(...at(+slot), plan.tips[slot])}</g>`;
-  for (const left of plan.strips.filter((strip) => strip.side === "left")) {      // the racks always stand there, also the empty ones
+  for (const left of plan.strips.filter((strip) => strip.side === "left" && strip.there)) {      // no empty racks: nobody carries them to the robot
     const both = plan.strips.filter((strip) => strip.slot === left.slot && strip.rack === left.rack), [x, y] = at(left.slot);
-    out += `<g ${left.there ? state(`strips_${left.strip}`) : 'class="thing empty"'}>${draw.rack("small", x + (left.rack - 1) * draw.RACK.apart, y, both, small)}</g>`;
+    out += `<g ${state(`strips_${left.strip}`)}>${draw.rack("small", x + (left.rack - 1) * draw.RACK.apart, y, both, small)}</g>`;
   }
   const [bx, by] = at(7), extras = ["buffer_strip", "buffer", "ladder_1", "ladder_2"].filter((id) => plan.deck.some((thing) => thing.id === id));
   out += `<g class="thing extras${extras.length && extras.every(is) ? " on" : ""}">${draw.bufferRack("small", bx + draw.BUFFER_RACK_X, by, plan, small)}</g>`;

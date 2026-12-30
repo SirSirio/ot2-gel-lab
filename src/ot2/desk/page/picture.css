@@ -100,6 +100,6 @@ body[data-view="run"] #picture .strip { cursor: default; }
 /* the deck, small */
 .slot { fill: var(--slot); } #deck-map .slot-name { fill: var(--slot-name); font-weight: 400; } .trash { fill: var(--trash); } #deck-map .trash-name { fill: #c5cfd9; font-weight: 400; }
 .tip-rack { fill: var(--tip-rack); } .tip.free { fill: var(--tip-free); } .tip.now { fill: var(--tip-now); } .tip.used { fill: none; stroke: #8492a0; stroke-width: 1; }
-.thing { opacity: .78; transition: opacity .35s; } .thing.on { opacity: 1; } .thing.empty { opacity: .55; }
+.thing { opacity: .78; transition: opacity .35s; } .thing.on { opacity: 1; }
 .badge circle { fill: var(--sheet); } #deck-map .badge text { fill: var(--ink); } .badge.done circle { fill: var(--good); } .badge path { fill: none; stroke: var(--sheet); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
 .slot-frame { fill: none; stroke: var(--main); stroke-width: 6; } [data-theme="dark"] .slot-frame { stroke: #6fa8f2; }
